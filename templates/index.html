@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ASCII Weather App</title>
+    <script>
+        function updateCities() {
+            var state = document.getElementById("stateSelect").value;
+            var cities = JSON.parse('{{ cities | tojson }}');
+            var cityDropdown = document.getElementById("citySelect");
+
+            cityDropdown.innerHTML = "";
+            if (cities[state]) {
+                cities[state].forEach(function(city) {
+                    var option = document.createElement("option");
+                    option.value = city;
+                    option.text = city;
+                    cityDropdown.appendChild(option);
+                });
+            }
+        }
+    </script>
+</head>
+<body>
+    <h1>ASCII Weather App 🌦</h1>
+
+    <form action="/weather" method="get">
+        <label>Select State:</label>
+        <select id="stateSelect" name="state" onchange="updateCities()">
+            {% for state in states %}
+            <option value="{{ state }}">{{ state }}</option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Select City:</label>
+        <select id="citySelect" name="city"></select>
+
+        <br><br>
+
+        <button type="submit">Get Weather</button>
+    </form>
+
+    <script> updateCities(); </script>
+
+    <!-- REQUIRED FOR FASTAPI TEMPLATE (DO NOT REMOVE) -->
+    <p hidden>{{ request }}</p>
+</body>
+</html>
