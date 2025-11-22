@@ -4,13 +4,13 @@ from .helpers import get_api_key
 
 API_URL = "https://api.openweathermap.org/data/2.5/weather"
 
+
 def fetch_weather(city: str, units: str = "metric") -> dict:
     """Fetch weather using free OpenWeather 2.5 API (India supported)."""
     api_key = get_api_key()
 
     # Force lookups for Indian cities
     city_query = f"{city},IN"
-
     params = {"q": city_query, "appid": api_key, "units": units}
 
     try:
@@ -27,11 +27,13 @@ def fetch_weather(city: str, units: str = "metric") -> dict:
             "humidity": data["main"]["humidity"],
         }
 
-    except requests.exceptions.HTTPError as e:
-        msg = data.get("message", str(e)) if res is not None else str(e)
-        print(f"[ERROR] Weather API error for city '{city_query}': {msg}", file=sys.stderr)
+    except requests.exceptions.HTTPError:
+        # API returns valid body with error details
+        try:
+            msg = res.json().get("message", "Unknown error")
+        except Exception:
+            msg = "Invalid API response"
         raise Exception(msg)
 
-    except requests.exceptions.RequestException as e:
-        print(f"[ERROR] Network error: {e}", file=sys.stderr)
+    except requests.exceptions.RequestException:
         raise Exception("Network connection failed")
